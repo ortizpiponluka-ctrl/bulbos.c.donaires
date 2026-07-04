@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
-import { AlertCircle, ArrowLeft, Check, Eye, EyeOff, ImagePlus, Leaf, Loader2, LogOut, Package, Pencil, Plus, Save, Search, ShieldCheck, Trash2, X } from "lucide-react";
+import { AlertCircle, ArrowLeft, Check, Eye, EyeOff, ImagePlus, KeyRound, Leaf, Loader2, LogOut, Package, Pencil, Plus, Save, Search, ShieldCheck, Trash2, X } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import { makeProductId, productToRow, rowToProduct, type ProductRow } from "@/lib/catalog";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase";
@@ -203,9 +203,44 @@ function ProductEditor({ product, onClose, onSave }: { product: Product; onClose
 function Field({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) { return <label className={className}><span className="mb-2 block text-xs font-bold text-ink/65">{label}</span>{children}</label>; }
 
 function LoginPanel({ onSession }: { onSession: (session: Session) => Promise<void> }) {
-  const [email, setEmail] = useState(""); const [password, setPassword] = useState(""); const [error, setError] = useState<string | null>(null); const [loading, setLoading] = useState(false); const [showPassword, setShowPassword] = useState(false);
-  const submit = async (event: FormEvent) => { event.preventDefault(); setLoading(true); setError(null); const { data, error: authError } = await getSupabaseBrowserClient()!.auth.signInWithPassword({ email, password }); if (authError || !data.session) { setError("Correo o contraseña incorrectos."); setLoading(false); return; } await onSession(data.session); };
-  return <main className="grid min-h-screen bg-cream lg:grid-cols-2"><div className="relative hidden overflow-hidden bg-ink lg:block"><Image src="/images/hero-tulipanes.png" alt="" fill priority className="object-cover opacity-60" /><div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-transparent" /><div className="absolute bottom-14 left-14 max-w-lg text-cream"><p className="text-xs font-bold uppercase tracking-[.2em] text-[#e8cfa6]">Panel privado</p><h1 className="mt-4 font-display text-6xl font-semibold leading-none">Tu catálogo,<br />siempre al día.</h1></div></div><div className="flex items-center justify-center p-6"><form onSubmit={submit} className="w-full max-w-md"><Image src={siteConfig.logo} alt="" width={72} height={72} className="rounded-full border border-ink/10" /><h1 className="mt-7 font-display text-5xl font-semibold">Bienvenida</h1><p className="mt-3 text-sm leading-6 text-ink/60">Ingresa con el correo autorizado para administrar productos y stock.</p><div className="mt-8 space-y-5"><Field label="Correo electrónico"><input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="admin-input" autoComplete="email" /></Field><Field label="Contraseña"><div className="relative"><input required type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} className="admin-input pr-12" autoComplete="current-password" /><button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-ink/50" aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}>{showPassword ? <EyeOff size={19} /> : <Eye size={19} />}</button></div></Field></div>{error && <p className="mt-4 rounded-2xl bg-wine/10 p-4 text-sm font-semibold text-wine">{error}</p>}<button disabled={loading} className="mt-7 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-wine text-sm font-bold text-white">{loading ? <Loader2 className="animate-spin" /> : <ShieldCheck size={20} />}Ingresar de forma segura</button><Link href="/" className="mt-5 flex items-center justify-center gap-2 text-sm font-bold text-ink/55"><ArrowLeft size={17} />Volver a la tienda</Link></form></div></main>;
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setLoading(true);
+    setError(null);
+    setNotice(null);
+    const { data, error: authError } = await getSupabaseBrowserClient()!.auth.signInWithPassword({ email: email.trim(), password });
+    if (authError || !data.session) {
+      const message = authError?.message.toLowerCase() ?? "";
+      setError(message.includes("confirm") ? "Debes confirmar el correo antes de ingresar." : message.includes("invalid login") ? "El correo o la contraseña no coinciden. Puedes recuperar tu contraseña abajo." : "No pudimos iniciar sesión. Inténtalo nuevamente.");
+      setLoading(false);
+      return;
+    }
+    await onSession(data.session);
+  };
+
+  const sendRecovery = async () => {
+    if (!email.trim()) {
+      setError("Escribe primero tu correo electrónico.");
+      return;
+    }
+    setResetLoading(true);
+    setError(null);
+    setNotice(null);
+    const { error: resetError } = await getSupabaseBrowserClient()!.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/admin/reset-password` });
+    if (resetError) setError("No pudimos enviar el correo de recuperación. Revisa el correo e inténtalo nuevamente.");
+    else setNotice("Te enviamos un enlace para crear una contraseña nueva. Revisa también Spam.");
+    setResetLoading(false);
+  };
+
+  return <main className="grid min-h-screen bg-cream lg:grid-cols-2"><div className="relative hidden overflow-hidden bg-ink lg:block"><Image src="/images/hero-tulipanes.png" alt="" fill priority className="object-cover opacity-60" /><div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-transparent" /><div className="absolute bottom-14 left-14 max-w-lg text-cream"><p className="text-xs font-bold uppercase tracking-[.2em] text-[#e8cfa6]">Panel privado</p><h1 className="mt-4 font-display text-6xl font-semibold leading-none">Tu catálogo,<br />siempre al día.</h1></div></div><div className="flex items-center justify-center p-6"><form onSubmit={submit} className="w-full max-w-md"><Image src={siteConfig.logo} alt="" width={72} height={72} className="rounded-full border border-ink/10" /><h1 className="mt-7 font-display text-5xl font-semibold">Bienvenida</h1><p className="mt-3 text-sm leading-6 text-ink/60">Ingresa con el correo autorizado para administrar productos y stock.</p><div className="mt-8 space-y-5"><Field label="Correo electrónico"><input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="admin-input" autoComplete="email" /></Field><Field label="Contraseña"><div className="relative"><input required type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} className="admin-input pr-12" autoComplete="current-password" /><button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-ink/50" aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}>{showPassword ? <EyeOff size={19} /> : <Eye size={19} />}</button></div></Field></div>{error && <p className="mt-4 rounded-2xl bg-wine/10 p-4 text-sm font-semibold text-wine">{error}</p>}{notice && <p className="mt-4 rounded-2xl bg-olive/10 p-4 text-sm font-semibold text-olive">{notice}</p>}<button disabled={loading} className="mt-7 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-wine text-sm font-bold text-white disabled:opacity-60">{loading ? <Loader2 className="animate-spin" /> : <ShieldCheck size={20} />}Ingresar de forma segura</button><button type="button" onClick={() => void sendRecovery()} disabled={resetLoading} className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-ink/15 bg-white text-sm font-bold text-ink disabled:opacity-60">{resetLoading ? <Loader2 className="animate-spin" size={18} /> : <KeyRound size={18} />}Olvidé mi contraseña</button><Link href="/" className="mt-5 flex items-center justify-center gap-2 text-sm font-bold text-ink/55"><ArrowLeft size={17} />Volver a la tienda</Link></form></div></main>;
 }
 
 function FullPageLoading() { return <main className="flex min-h-screen items-center justify-center bg-cream"><div className="text-center"><Loader2 className="mx-auto animate-spin text-wine" size={32} /><p className="mt-4 text-sm font-semibold text-ink/60">Preparando tu catálogo…</p></div></main>; }

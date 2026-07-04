@@ -38,6 +38,15 @@ Nunca uses ni publiques la `service_role key` en estas variables.
 
 En **Project Settings → Environment Variables**, agrega las mismas dos variables y vuelve a desplegar el proyecto. La ruta `/admin` mostrará el inicio de sesión real en lugar del modo demostración.
 
+En Supabase, abre **Authentication → URL Configuration** y configura:
+
+```text
+Site URL: https://bulbos-c-donaires.vercel.app
+Redirect URL: https://bulbos-c-donaires.vercel.app/admin/reset-password
+```
+
+Esto permite que la administradora recupere su contraseña mediante el botón disponible en el ingreso.
+
 ## Funciones disponibles
 
 - Crear, editar y eliminar productos.
@@ -53,6 +62,7 @@ En **Project Settings → Environment Variables**, agrega las mismas dos variabl
 ## Seguridad implementada
 
 - Autenticación por correo y contraseña con Supabase Auth.
+- Recuperación segura de contraseña mediante enlace enviado por correo.
 - Row Level Security en productos, administradores y archivos.
 - Lectura pública limitada a productos visibles.
 - Escritura limitada a usuarios incluidos en la tabla de administradores.
