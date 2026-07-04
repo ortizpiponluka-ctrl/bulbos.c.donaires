@@ -219,7 +219,7 @@ function LoginPanel({ onSession }: { onSession: (session: Session) => Promise<vo
     const { data, error: authError } = await getSupabaseBrowserClient()!.auth.signInWithPassword({ email: email.trim(), password });
     if (authError || !data.session) {
       const message = authError?.message.toLowerCase() ?? "";
-      setError(message.includes("confirm") ? "Debes confirmar el correo antes de ingresar." : message.includes("invalid login") ? "El correo o la contraseña no coinciden. Puedes recuperar tu contraseña abajo." : "No pudimos iniciar sesión. Inténtalo nuevamente.");
+      setError(message.includes("confirm") ? "Debes confirmar el correo antes de ingresar." : message.includes("invalid login") ? "El correo o la contraseña no coinciden. Puedes recuperar tu contraseña abajo." : `No pudimos iniciar sesión: ${authError?.message ?? "respuesta desconocida"}.`);
       setLoading(false);
       return;
     }
@@ -235,7 +235,7 @@ function LoginPanel({ onSession }: { onSession: (session: Session) => Promise<vo
     setError(null);
     setNotice(null);
     const { error: resetError } = await getSupabaseBrowserClient()!.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/admin/reset-password` });
-    if (resetError) setError("No pudimos enviar el correo de recuperación. Revisa el correo e inténtalo nuevamente.");
+    if (resetError) setError(`No pudimos enviar el correo de recuperación: ${resetError.message}.`);
     else setNotice("Te enviamos un enlace para crear una contraseña nueva. Revisa también Spam.");
     setResetLoading(false);
   };
