@@ -9,6 +9,11 @@ export type Product = {
   description: string;
   planting: string;
   light: string;
+  stock?: number;
+  compareAtPrice?: number;
+  colors?: string[];
+  isActive?: boolean;
+  sortOrder?: number;
 };
 
 export const siteConfig = {
