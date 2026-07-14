@@ -1,5 +1,17 @@
 import type { Product } from "@/site.config";
 
+const catalogImageByName: Record<string, string> = {
+  "Tulipanes": "/catalogo/tulipanes.jpg",
+  "Dalias": "/catalogo/dalias.jpg",
+  "Flor de lis": "/catalogo/flor-de-lis.jpg",
+  "Gladiolos": "/catalogo/gladiolos.jpg",
+  "Lilium LA dobles fragantes": "/catalogo/lilium-dobles.jpg",
+  "Lilium LA sencillos fragantes": "/catalogo/lilium-sencillos.jpg",
+  "Polianthes fragantes · Nardos": "/catalogo/nardos.jpg",
+  "Peonías": "/catalogo/peonias.jpg",
+  "Narcisos": "/catalogo/narcisos.jpg",
+};
+
 export type ProductRow = {
   id: string;
   name: string;
@@ -29,7 +41,9 @@ export const rowToProduct = (row: ProductRow): Product => ({
   unit: row.unit,
   stock: row.stock,
   colors: row.colors ?? [],
-  image: row.image_url,
+  image: row.image_url === "/images/bulbos-mesa.png"
+    ? catalogImageByName[row.name] ?? row.image_url
+    : row.image_url,
   badge: row.badge ?? undefined,
   description: row.description,
   planting: row.planting,

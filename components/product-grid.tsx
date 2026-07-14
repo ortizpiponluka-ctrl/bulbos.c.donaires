@@ -35,7 +35,7 @@ export function ProductGrid() {
               <p className="mt-4 min-h-[52px] text-sm leading-6 text-ink/65">{product.description}</p>
               <div className="mt-5 flex flex-wrap gap-3 text-xs font-semibold text-ink/65"><span className="flex items-center gap-1.5"><CalendarDays size={15} />{product.planting}</span><span className="flex items-center gap-1.5"><Sun size={15} />{product.light}</span></div>
               <div className="mt-6 flex items-end justify-between gap-4 border-t border-ink/10 pt-5">
-                <div>{product.compareAtPrice && product.compareAtPrice > product.price && <span className="block text-sm text-ink/45 line-through">{formatPrice(product.compareAtPrice)}</span>}<span className="block font-display text-3xl font-bold">{formatPrice(product.price)}</span><span className="text-xs text-ink/55">{product.unit}{typeof product.stock === "number" && product.stock > 0 ? ` · ${product.stock} disponibles` : ""}</span></div>
+                <div>{product.compareAtPrice && product.compareAtPrice > product.price && <span className="block text-sm text-ink/45 line-through">{formatPrice(product.compareAtPrice)}</span>}<span className="block font-display text-3xl font-bold">{formatPrice(product.price)}</span><span className="text-xs text-ink/55">{product.unit}</span></div>
                 <button disabled={product.stock === 0} onClick={() => add(product)} className="flex h-12 items-center gap-2 rounded-full bg-wine px-5 text-sm font-bold text-white transition hover:bg-olive focus:outline-none focus:ring-4 focus:ring-wine/20 disabled:cursor-not-allowed disabled:bg-ink/25"><Plus size={18} />{product.stock === 0 ? "Agotado" : "Agregar"}</button>
               </div>
             </div>
